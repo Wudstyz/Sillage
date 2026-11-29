@@ -6,7 +6,7 @@
 
 **Your calendar, plus a record of what you actually did with your day.**
 
-![macOS 13+](https://img.shields.io/badge/macOS-13%2B-blue) ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-lightgrey) ![MIT License](https://img.shields.io/badge/license-MIT-green)
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-blue) ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-lightgrey) ![PolyForm Noncommercial License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange)
 
 [Version française](README.md)
 
@@ -165,4 +165,6 @@ The core (`SillageCore`: model, time calculations, series, reports, recap, histo
 
 ## License
 
-[MIT](LICENSE): free to use, modify and redistribute. © Damien POLLET (Wudstyz)
+[PolyForm Noncommercial 1.0.0](LICENSE): the code is visible and you may read, build and use it yourself, and propose changes, for **noncommercial** purposes. Commercial redistribution, selling, and publishing the app (App Store included) are reserved to the author. The name “Sillage” and the icon are his too. © Damien POLLET (Wudstyz)
+
+*Versions 1.0 to 1.5 were released under the MIT license; those copies stay under MIT. The license above applies from the following versions on.*

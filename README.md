@@ -6,7 +6,7 @@
 
 **Votre agenda, et la trace de ce que vous avez vraiment fait de votre journée.**
 
-![macOS 13+](https://img.shields.io/badge/macOS-13%2B-blue) ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-lightgrey) ![Licence MIT](https://img.shields.io/badge/licence-MIT-green)
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-blue) ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-lightgrey) ![Licence PolyForm Noncommercial](https://img.shields.io/badge/licence-PolyForm%20Noncommercial-orange)
 
 [English version](README.en.md)
 
@@ -165,4 +165,6 @@ Le cœur (`SillageCore` : modèle, calculs du temps, séries, rapports, récap, 
 
 ## Licence
 
-[MIT](LICENSE) : libre d'utilisation, de modification et de redistribution. © Damien POLLET (Wudstyz)
+[PolyForm Noncommercial 1.0.0](LICENSE) : le code est visible et vous pouvez le lire, le compiler et l'utiliser pour vous, ainsi que proposer des modifications, à des fins **non commerciales**. La redistribution commerciale, la vente et la publication de l'app (App Store compris) sont réservées à l'auteur. Le nom « Sillage » et l'icône lui appartiennent aussi. © Damien POLLET (Wudstyz)
+
+*Les versions 1.0 à 1.5 ont été publiées sous licence MIT ; ces copies-là restent sous MIT. La licence ci-dessus s'applique à partir des versions suivantes.*
