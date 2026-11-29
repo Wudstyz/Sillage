@@ -26,9 +26,11 @@ public struct Goal: Codable, Identifiable, Equatable, Sendable {
     public var hours: Double
     public var period: GoalPeriod
     public var kind: GoalKind
+    /// Dernière modification, pour la synchronisation entre appareils.
+    public var modifiedAt: Date?
 
     public init(id: UUID = UUID(), taskKey: String? = nil, category: String? = nil, title: String, hours: Double,
-                period: GoalPeriod, kind: GoalKind = .atLeast) {
+                period: GoalPeriod, kind: GoalKind = .atLeast, modifiedAt: Date? = nil) {
         self.id = id
         self.taskKey = taskKey
         self.category = category
@@ -36,6 +38,7 @@ public struct Goal: Codable, Identifiable, Equatable, Sendable {
         self.hours = hours
         self.period = period
         self.kind = kind
+        self.modifiedAt = modifiedAt
     }
 
     public var target: TimeInterval { hours * 3600 }

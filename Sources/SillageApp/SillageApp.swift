@@ -52,6 +52,7 @@ struct SillageApp: App {
             }
             CommandMenu("Sauvegarde") {
                 Button("Sauvegarde et export…") { model.showBackup = true }.keyboardShortcut("b", modifiers: [.command, .shift])
+                Button("Synchronisation avec l'iPhone…") { model.showSync = true }.keyboardShortcut("y", modifiers: [.command, .shift])
             }
             CommandMenu("Journée") {
                 Button("Période précédente") { model.navigate(-1) }.keyboardShortcut(.leftArrow, modifiers: .command)

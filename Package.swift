@@ -3,9 +3,10 @@ import PackageDescription
 
 let package = Package(
     name: "Sillage",
-    platforms: [.macOS(.v13)],
+    platforms: [.macOS(.v13), .iOS(.v16)],
     products: [
-        .executable(name: "Sillage", targets: ["SillageApp"])
+        .executable(name: "Sillage", targets: ["SillageApp"]),
+        .library(name: "SillageCore", targets: ["SillageCore"]),
     ],
     targets: [
         // Cœur sans interface : modèle, calculs de la journée, stockage.

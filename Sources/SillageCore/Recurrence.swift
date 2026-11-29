@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 /// Règle de répétition d'un rendez-vous.
 public struct Recurrence: Codable, Equatable, Sendable {
@@ -54,12 +55,15 @@ public struct Series: Codable, Identifiable, Equatable, Sendable {
     public var template: Entry
     public var rule: Recurrence
     public var generatedThrough: Date
+    /// Dernière modification, pour la synchronisation entre appareils.
+    public var modifiedAt: Date?
 
-    public init(id: UUID = UUID(), template: Entry, rule: Recurrence, generatedThrough: Date) {
+    public init(id: UUID = UUID(), template: Entry, rule: Recurrence, generatedThrough: Date, modifiedAt: Date? = nil) {
         self.id = id
         self.template = template
         self.rule = rule
         self.generatedThrough = generatedThrough
+        self.modifiedAt = modifiedAt
     }
 
     /// Crée la série à partir d'un rendez-vous : lui-même est la première occurrence.
@@ -82,7 +86,8 @@ public struct Series: Codable, Identifiable, Equatable, Sendable {
         while day <= last && guardCount < 1500 {
             if rule.matches(day: day, firstDay: first, calendar: calendar),
                let s = calendar.date(bySettingHour: tod.hour!, minute: tod.minute!, second: 0, of: day) {
-                out.append(Entry(title: template.title, category: template.category, kind: .planned, start: s,
+                out.append(Entry(id: Self.occurrenceID(series: id, day: day, calendar: calendar),
+                                 title: template.title, category: template.category, kind: .planned, start: s,
                                  end: s.addingTimeInterval(duration), seriesID: id,
                                  reminderMinutes: template.reminderMinutes, notes: template.notes))
             }
@@ -92,16 +97,27 @@ public struct Series: Codable, Identifiable, Equatable, Sendable {
         return out
     }
 
+    /// Identifiant stable d'une occurrence (série + jour) : deux appareils qui la génèrent chacun de leur côté
+    /// obtiennent le même identifiant, donc jamais de doublon après synchronisation.
+    static func occurrenceID(series: UUID, day: Date, calendar: Calendar) -> UUID {
+        let c = calendar.dateComponents([.year, .month, .day], from: day)
+        let text = "\(series.uuidString)|\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
+        let h = Array(SHA256.hash(data: Data(text.utf8)))
+        return UUID(uuid: (h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], h[8], h[9], h[10], h[11], h[12], h[13], h[14], h[15]))
+    }
+
     /// Génère les occurrences manquantes jusqu'à `horizonDays` jours dans le futur.
     /// Ne recrée jamais une occurrence supprimée : on ne génère qu'après `generatedThrough`.
     @discardableResult
     public static func topUp(_ series: inout [Series], entries: inout [Entry], now: Date, horizonDays: Int = 365,
-                             calendar: Calendar = .current) -> Bool {
+                             excluding deleted: Set<UUID> = [], calendar: Calendar = .current) -> Bool {
         let target = calendar.date(byAdding: .day, value: horizonDays, to: calendar.startOfDay(for: now))!
         var changed = false
         for i in series.indices where series[i].generatedThrough < target {
             let from = calendar.date(byAdding: .day, value: 1, to: series[i].generatedThrough)!
+            let existing = Set(entries.map(\.id))
             entries += series[i].occurrences(from: from, through: target, calendar: calendar)
+                .filter { !existing.contains($0.id) && !deleted.contains($0.id) }
             series[i].generatedThrough = target
             changed = true
         }

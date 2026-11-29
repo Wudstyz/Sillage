@@ -67,6 +67,7 @@ final class AppModel: ObservableObject {
     var bilanKeepSelection = false
     /// Fenêtre « Sauvegarde et export ».
     @Published var showBackup = false
+    @Published var showSync = false
     /// Fenêtre « Calendriers Mac et Google ».
     @Published var showCalendars = false
     /// Dernière copie de secours continue (heure).
@@ -93,6 +94,9 @@ final class AppModel: ObservableObject {
     /// Calendriers du Mac (optionnels, en lecture seule).
     let calendars = CalendarSource()
     private var calendarsObserver: AnyCancellable?
+    /// Synchronisation avec l'iPhone : facultative, inactive tant qu'on n'a rien appairé.
+    private(set) var sync: SyncEngine!
+    private var syncObserver: AnyCancellable?
 
     init(store: Store = .default) {
         self.store = store
@@ -115,7 +119,18 @@ final class AppModel: ObservableObject {
         calendars.start(anchor: Date())
         lastBackup = store.latestSnapshotDate()
         backupFolder = Self.backupFolderEnv ?? UserDefaults.standard.string(forKey: "backupFolder")
-        if Series.topUp(&series, entries: &entries, now: Date()) { persist() } else { notifier.reschedule(entries, now: Date()) }
+        let folder = store.url.deletingLastPathComponent()
+        sync = SyncEngine(fileURL: folder.appendingPathComponent("sync.json"),
+                          secrets: FileSecretStore(url: folder.appendingPathComponent("sync.secret")),
+                          getDoc: { [weak self] in SyncDoc(entries: self?.entries ?? [], series: self?.series ?? [], goals: self?.goals ?? []) },
+                          setDoc: { [weak self] doc in self?.applyRemote(doc) })
+        syncObserver = sync.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+        if Series.topUp(&series, entries: &entries, now: Date(), excluding: sync.tombstoneIDs) { persist() } else { notifier.reschedule(entries, now: Date()) }
+        // SILLAGE_SYNC_SERVER : active la synchronisation au lancement avec ce serveur (tests).
+        if let server = ProcessInfo.processInfo.environment["SILLAGE_SYNC_SERVER"].flatMap(URL.init(string:)), !sync.isPaired {
+            try? sync.pair(server: server, secret: SyncKeys.newSecret())
+        }
+        sync.start()
         runBackups(force: false)
         mirrorToFolder()
         // SILLAGE_OPEN_BACKUP : ouvre la fenêtre de sauvegarde au lancement (captures d'écran de la documentation).
@@ -140,6 +155,9 @@ final class AppModel: ObservableObject {
         }
         if ProcessInfo.processInfo.environment["SILLAGE_OPEN_CALENDARS"] != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.showCalendars = true }
+        }
+        if ProcessInfo.processInfo.environment["SILLAGE_OPEN_SYNC"] != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.showSync = true }
         }
         if ProcessInfo.processInfo.environment["SILLAGE_OPEN_BACKUP"] != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.showBackup = true }
@@ -476,7 +494,18 @@ final class AppModel: ObservableObject {
         canRedo = history.canRedo
     }
 
+    /// Des changements venus d'un autre appareil ont été fusionnés.
+    private func applyRemote(_ doc: SyncDoc) {
+        entries = doc.entries; series = doc.series; goals = doc.goals
+        Series.topUp(&series, entries: &entries, now: Date(), excluding: sync.tombstoneIDs)
+        persist()
+    }
+
     private func persist() {
+        // Date les changements et note les suppressions (pour la synchronisation, si elle est activée).
+        if let stamped = sync.track(SyncDoc(entries: entries, series: series, goals: goals)) {
+            entries = stamped.entries; series = stamped.series; goals = stamped.goals
+        }
         do { try store.save(entries, series: series, goals: goals) } catch { saveError = error.localizedDescription }
         notifier.reschedule(entries, now: Date())
         runBackups(force: false)

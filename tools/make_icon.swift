@@ -1,6 +1,7 @@
 // Génère l'icône de Sillage : tuile dégradée corail → rose, un fil vertical (la journée) ponctué de
 // points et de blocs d'activités de durées différentes.
 // Usage : swift tools/make_icon.swift <dossier-de-sortie.iconset>
+//         swift tools/make_icon.swift --ios <icon-1024.png>   (iPhone : carré plein, sans transparence, iOS arrondit lui-même)
 import AppKit
 import CoreGraphics
 
@@ -10,19 +11,22 @@ func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
                                          CGFloat(hex & 0xFF) / 255, a])!
 }
 
-func render(size: Int) -> CGImage {
+func render(size: Int, ios: Bool = false) -> CGImage {
     let s = CGFloat(size)
     let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
-                        space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                        space: cs, bitmapInfo: (ios ? CGImageAlphaInfo.noneSkipLast : CGImageAlphaInfo.premultipliedLast).rawValue)!
     ctx.interpolationQuality = .high
-    let inset = s * 0.055
+    let inset = ios ? 0 : s * 0.055
     let rect = CGRect(x: inset, y: inset, width: s - 2 * inset, height: s - 2 * inset)
-    let tile = CGPath(roundedRect: rect, cornerWidth: rect.width * 0.225, cornerHeight: rect.width * 0.225, transform: nil)
+    let radius = ios ? 0 : rect.width * 0.225
+    let tile = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
 
+    if !ios {
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.014), blur: s * 0.035, color: CGColor(gray: 0, alpha: 0.4))
     ctx.addPath(tile); ctx.setFillColor(rgb(0xD9366B)); ctx.fillPath()
     ctx.restoreGState()
+    }
 
     ctx.saveGState()
     ctx.addPath(tile); ctx.clip()
@@ -58,6 +62,10 @@ func writePNG(_ image: CGImage, to url: URL) {
     try! rep.representation(using: .png, properties: [:])!.write(to: url)
 }
 
+if CommandLine.arguments.count > 2, CommandLine.arguments[1] == "--ios" {
+    writePNG(render(size: 1024, ios: true), to: URL(fileURLWithPath: CommandLine.arguments[2]))
+    print(CommandLine.arguments[2]); exit(0)
+}
 let out = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "icon.iconset")
 try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 for base in [16, 32, 128, 256, 512] {

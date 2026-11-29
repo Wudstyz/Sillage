@@ -10,6 +10,7 @@ struct ContentView: View {
             Sidebar()
                 .navigationSplitViewColumnWidth(min: 250, ideal: 280, max: 340)
                 .sheet(isPresented: $model.showBackup) { BackupSheet() }
+                .background(Color.clear.sheet(isPresented: $model.showSync) { SyncSheet() })
         } detail: {
             Group {
                 switch model.viewMode {

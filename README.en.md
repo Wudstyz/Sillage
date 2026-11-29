@@ -132,6 +132,10 @@ It lives in `~/Library/Application Support/Sillage/data.json` (readable JSON). E
 - **Export**: a **full backup** (`.json`, with your series and goals) or a **CSV** of the whole history or of the displayed period (with notes), for Excel or Numbers.
 - **Restore** from a full backup or an automatic copy: a confirmation is asked, the current state is kept first (`Sauvegardes/Avant-restauration/`), and **⌘Z** undoes the restore.
 
+## On iPhone (optional)
+
+A native iPhone app (folder [`iOS/`](iOS)) lets you start and stop tasks from your phone when your Mac stayed at home. **Sync is optional**: on the Mac press **⇧⌘Y**, then scan the QR code with the iPhone. Everything is **end-to-end encrypted**; the server only sees opaque blobs. Details, security and self-hosting: [docs/SYNC.md](docs/SYNC.md).
+
 ## Install
 
 1. Download `Sillage.dmg` from [Releases](../../releases) and drag **Sillage** into *Applications*.

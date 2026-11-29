@@ -21,6 +21,7 @@ struct Sidebar: View {
                 VStack(spacing: 8) {
                     if model.goals.isEmpty { goalsFooter }
                     calendarsFooter
+                    syncFooter
                     backupFooter
                 }
             }
@@ -175,6 +176,23 @@ struct Sidebar: View {
         }
         .buttonStyle(.plain)
         .help("Afficher vos rendez-vous de Calendrier / Google (optionnel, ⇧⌘K)")
+    }
+
+    private var syncFooter: some View {
+        Button { model.showSync = true } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "iphone.gen3.radiowaves.left.and.right").foregroundStyle(Theme.color(for: "Loisirs"))
+                Text(model.sync.isPaired ? "iPhone synchronisé" : "Synchroniser avec l'iPhone")
+                    .font(Theme.rounded(12, .medium)).foregroundStyle(Theme.muted)
+                Spacer()
+                Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.muted)
+            }
+            .padding(.vertical, 8).padding(.horizontal, 10)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.ink.opacity(0.04)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Retrouver vos données sur l'iPhone, chiffrées de bout en bout (optionnel, ⇧⌘Y)")
     }
 
     private var backupFooter: some View {

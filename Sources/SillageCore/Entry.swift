@@ -24,9 +24,12 @@ public struct Entry: Codable, Identifiable, Equatable, Sendable {
     public var source: String?
     /// Note libre sur la séance ou le rendez-vous (ce qui a été fait, à retenir…).
     public var notes: String?
+    /// Dernière modification (à la seconde), pour la synchronisation entre appareils : la plus récente l'emporte.
+    public var modifiedAt: Date?
 
     public init(id: UUID = UUID(), title: String, category: String, kind: EntryKind, start: Date, end: Date? = nil,
-                plannedID: UUID? = nil, seriesID: UUID? = nil, reminderMinutes: Int? = nil, source: String? = nil, notes: String? = nil) {
+                plannedID: UUID? = nil, seriesID: UUID? = nil, reminderMinutes: Int? = nil, source: String? = nil, notes: String? = nil,
+                modifiedAt: Date? = nil) {
         self.id = id
         self.title = title
         self.category = category
@@ -38,6 +41,7 @@ public struct Entry: Codable, Identifiable, Equatable, Sendable {
         self.reminderMinutes = reminderMinutes
         self.source = source
         self.notes = notes
+        self.modifiedAt = modifiedAt
     }
 
     /// La note sans espaces superflus, ou `nil` si elle est vide.
